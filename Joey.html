@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Joey ? 💖</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .card {
+      background: white;
+      border-radius: 20px;
+      padding: 30px;
+      width: min(92vw, 380px);
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+    h1 { color: #e63946; margin: 0 0 10px; }
+    p { font-size: 1.1rem; margin: 0 0 14px; }
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 22px;
+      font-size: 1rem;
+      margin: 10px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .yes { background: #e63946; color: white; }
+    .no  { background: #adb5bd; color: white; position: relative; }
+    .small { font-size: 0.95rem; opacity: 0.85; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1 id="title">Hey toi 💕</h1>
+    <p id="text">J'ai une question très importante à te poser…</p>
+    <p class="small" id="hint"></p>
+    <div id="buttons">
+      <button class="yes" onclick="nextStep()">Dis-moi 👀</button>
+    </div>
+  </div>
+
+  <script>
+    // Mini-jeu (réparé) : le bug venait d'un template string non fermé,
+    // ce qui cassait le JS et faisait croire que nextStep() n'existait pas.
+
+    let step = 0;
+
+    function setScreen({ title, text, hint = '', buttonsHtml }) {
+      document.getElementById('title').textContent = title;
+      document.getElementById('text').textContent = text;
+      document.getElementById('hint').textContent = hint;
+      document.getElementById('buttons').innerHTML = buttonsHtml;
+    }
+
+    function nextStep() {
+      step++;
+
+      if (step === 1) {
+        setScreen({
+          title: "C'est vraiment sérieux.. 😌",
+          text: "Mais aussi très mignon.",
+          hint: "(Clique encore)",
+          buttonsHtml: `<button class="yes" onclick="nextStep()">Ok 😳</button>`
+        });
+        return;
+      }
+
+      if (step === 2) {
+        setScreen({
+          title: "Je prends les devants… ",
+          text: "Est-ce que tu sais à quel point je t'aime ?",
+          hint: "C'est bien plus grand que le soleil ☀️",
+          buttonsHtml: `
+            <button class="yes" onclick="nextStep()">Énormément 💖</button>
+            <button class="no" id="noBtn" onmouseover="moveNo()" ontouchstart="moveNo()">Non..</button>
+          `
+        });
+        return;
+      }
+    if (step === 3) {
+        setScreen({
+          title: "Tu me manques chaque seconde ⏱️",
+          text: "Sais-tu à quel point t'es important pour moi? ",
+          buttonsHtml: `
+            <button class="yes" onclick="nextStep()">Evidemment❤️</button>
+            <button class="no" id="noBtn" onmouseover="moveNo()" ontouchstart="moveNo()">Non, je m'en fiche</button>
+          `
+        });
+        return;
+      }
+
+      if (step === 4) {
+        setScreen({
+          title: "Alors je voulais te laisser ta chance pour cette question.. mais tu n'as pas l'air de le vouloir.. ",
+          text: "Petit chat, veux-tu être mon Valentin?",
+          hint: "Te trompe pas s'il te plaît...",
+          buttonsHtml: `
+            <button class="yes" onclick="yes()">Je pense que oui🥰</button>
+            <button class="no" id="noBtn" onmouseover="moveNo()" ontouchstart="moveNo()">Même pas en rêve!</button>
+          `
+        });
+        return;
+      }
+    }
+
+    function moveNo() {
+      const noBtn = document.getElementById('noBtn') || document.querySelector('.no');
+      if (!noBtn) return;
+      const x = Math.random() * 220 - 110;
+      const y = Math.random() * 220 - 110;
+      noBtn.style.transform = `translate(${x}px, ${y}px)`;
+    }
+
+    function spawnHearts() {
+      for (let i = 0; i < 18; i++) {
+        const s = document.createElement('span');
+        s.textContent = Math.random() > 0.5 ? '💖' : '💘';
+        s.style.position = 'fixed';
+        s.style.left = Math.random() * 100 + 'vw';
+        s.style.top = '-6vh';
+        s.style.fontSize = (18 + Math.random() * 18) + 'px';
+        s.style.pointerEvents = 'none';
+        const dur = 1600 + Math.random() * 1400;
+        s.animate(
+          [
+            { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+            { transform: `translateY(110vh) rotate(${Math.random() * 360}deg)`, opacity: 0.9 }
+          ],
+          { duration: dur, easing: 'cubic-bezier(.2,.8,.2,1)' }
+        );
+        document.body.appendChild(s);
+        setTimeout(() => s.remove(), dur + 200);
+      }
+    }
+
+    function yes() {
+      spawnHearts();
+      document.querySelector('.card').innerHTML = `
+        <h1>Ouiii 💖💖💖</h1>
+        <p>Tu viens officiellement de faire de moi la personne la plus heureuse 😍</p>
+        <p>Rendez-vous le 13 février 💌</p>
+      `;
+    }
+
+    // --- Mini "tests" (sanity checks) ---
+    // Si quelque chose casse, tu verras une erreur claire dans la console.
+    (function runSanityChecks() {
+      try {
+        console.assert(typeof nextStep === 'function', 'nextStep() doit être défini');
+        console.assert(typeof yes === 'function', 'yes() doit être défini');
+        console.assert(typeof moveNo === 'function', 'moveNo() doit être défini');
+
+        // Vérifie qu'on peut injecter du HTML dans la zone des boutons.
+        const btns = document.getElementById('buttons');
+        const before = btns.innerHTML;
+        btns.innerHTML = '<button class="yes">test</button>';
+        console.assert(btns.querySelector('button')?.textContent === 'test', 'Injection HTML OK');
+        btns.innerHTML = before;
+      } catch (e) {
+        console.error('Sanity checks failed:', e);
+      }
+    })();
+  </script>
+</body>
+</html>
